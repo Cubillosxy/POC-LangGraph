@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Feedback Analyzer</title>
+  
+  <!-- Inter Font from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* CSS Reset & Variable Tokens */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    :root {
+      --bg: #0f172a;
+      --bg-glow: radial-gradient(circle at 50% 50%, #1e1b4b 0%, #0f172a 100%);
+      --card-bg: rgba(30, 41, 59, 0.65);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --danger: #f43f5e;
+      --warning: #f59e0b;
+      --info: #06b6d4;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      background-image: var(--bg-glow);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+      overflow-y: auto;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 1rem;
+      animation: fadeIn 0.8s ease-out;
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a5b4fc 0%, #6366f1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+    
+    /* Premium Glassmorphic Cards */
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+      box-shadow: 0 15px 35px rgba(99, 102, 241, 0.1);
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 1rem;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.5;
+      resize: vertical;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      outline: none;
+    }
+    
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    }
+    
+    /* Fallback Toggle Switches */
+    .fallback-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      background: rgba(15, 23, 42, 0.3);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+    
+    .toggle-control {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    
+    .toggle-control input {
+      display: none;
+    }
+    
+    .toggle-switch {
+      width: 44px;
+      height: 24px;
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 12px;
+      position: relative;
+      transition: background 0.3s ease;
+    }
+    
+    .toggle-switch::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: white;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .toggle-control input:checked + .toggle-switch {
+      background: var(--danger);
+    }
+    
+    .toggle-control input:checked + .toggle-switch::before {
+      transform: translateX(20px);
+    }
+    
+    .toggle-label {
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+    
+    .toggle-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+    
+    /* Button Actions */
+    button {
+      width: 100%;
+      background: var(--primary);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 1rem;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    button:hover {
+      background: var(--primary-hover);
+    }
+    
+    button:active {
+      transform: scale(0.98);
+    }
+    
+    /* Loading Spinner */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s ease-in-out infinite;
+      display: none;
+    }
+    
+    /* Result Section Styling */
+    .results-area {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .badge {
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    
+    .badge-sentiment { background: rgba(99, 102, 241, 0.2); color: #c7d2fe; border: 1px solid rgba(99, 102, 241, 0.3); }
+    .badge-category { background: rgba(6, 182, 212, 0.2); color: #a5f3fc; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-urgency { background: rgba(245, 158, 11, 0.2); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.3); }
+    
+    .badge-high { background: rgba(244, 63, 94, 0.2); color: #fecdd3; border: 1px solid rgba(244, 63, 94, 0.3); }
+    .badge-low { background: rgba(16, 185, 129, 0.2); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.3); }
+    
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .key-points-list {
+      list-style-position: inside;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.5rem 0;
+    }
+    
+    .key-points-list li {
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    
+    .reply-box {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: #e2e8f0;
+      position: relative;
+    }
+    
+    .copy-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      width: auto;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+    }
+    
+    /* Diagnostics / Debug Panel */
+    .diagnostic-panel {
+      background: rgba(15, 23, 42, 0.4);
+      border-top: 1px solid var(--card-border);
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    
+    .diagnostic-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+    
+    .diagnostic-label {
+      color: var(--text-muted);
+    }
+    
+    .diagnostic-val {
+      font-family: monospace;
+      font-weight: bold;
+    }
+    
+    .error-box {
+      display: none;
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: #fecdd3;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      animation: fadeIn 0.4s ease;
+    }
+    
+    /* Animations */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Customer Feedback Analyzer</h1>
+      <p class="subtitle">LangGraph State Machine + LiteLLM Cascading Fallback Evaluator</p>
+    </header>
+
+    <main class="card">
+      <form id="analyzer-form">
+        <div class="form-group">
+          <label for="feedback-input">Customer Feedback / Request</label>
+          <textarea id="feedback-input" placeholder="Type or paste the client feedback here..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Bypass Configurations (Force Fallback Cascade)</label>
+          <div class="fallback-options">
+            <label class="toggle-control">
+              <input type="checkbox" id="bypass-groq">
+              <div class="toggle-switch"></div>
+              <div>
+                <span class="toggle-label">Bypass Groq</span>
+                <span class="toggle-desc">Force failure of Llama 3.1</span>
+              </div>
+            </label>
+            
+            <label class="toggle-control">
+              <input type="checkbox" id="bypass-openai">
+              <div class="toggle-switch"></div>
+              <div>
+                <span class="toggle-label">Bypass OpenAI</span>
+                <span class="toggle-desc">Force failure of GPT-4o-mini</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" id="submit-button">
+          <span class="spinner" id="btn-spinner"></span>
+          <span id="btn-text">Analyze Feedback</span>
+        </button>
+      </form>
+
+      <div class="error-box" id="error-display"></div>
+    </main>
+
+    <!-- Results Display -->
+    <section class="card results-area" id="results-section">
+      <div>
+        <h2 class="section-title">Extraction Badges</h2>
+        <div class="badge-row">
+          <span class="badge badge-sentiment" id="res-sentiment">NEGATIVE</span>
+          <span class="badge badge-category" id="res-category">TECHNICAL</span>
+          <span class="badge badge-urgency" id="res-urgency">HIGH</span>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">Extracted Key Points</h2>
+        <ul class="key-points-list" id="res-keypoints">
+          <!-- Populated dynamically -->
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="section-title">Suggested Reply Draft</h2>
+        <div class="reply-box">
+          <button class="copy-btn" id="copy-reply-btn">Copy Reply</button>
+          <span id="res-reply">Email response content...</span>
+        </div>
+      </div>
+
+      <!-- Execution Diagnostics -->
+      <div class="diagnostic-panel">
+        <h2 class="section-title">Graph Execution Metrics</h2>
+        
+        <div class="diagnostic-item">
+          <span class="diagnostic-label">Pipeline Output Status:</span>
+          <span class="diagnostic-val" id="res-status" style="color: var(--success);">SUCCESS</span>
+        </div>
+        
+        <div class="diagnostic-item">
+          <span class="diagnostic-label">Validation Retry Attempts:</span>
+          <span class="diagnostic-val" id="res-retries">0</span>
+        </div>
+        
+        <div class="diagnostic-item" id="res-errors-row" style="display: none; flex-direction: column; gap: 4px;">
+          <span class="diagnostic-label" style="width: 100%;">Encountered Exceptions (Fallback/Schema):</span>
+          <div id="res-errors-list" style="font-family: monospace; font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 4px; color: var(--danger); width: 100%; word-break: break-all;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const form = document.getElementById('analyzer-form');
+    const submitBtn = document.getElementById('submit-button');
+    const btnText = document.getElementById('btn-text');
+    const btnSpinner = document.getElementById('btn-spinner');
+    
+    const resultsSection = document.getElementById('results-section');
+    const errorDisplay = document.getElementById('error-display');
+    
+    // Result text elements
+    const resSentiment = document.getElementById('res-sentiment');
+    const resCategory = document.getElementById('res-category');
+    const resUrgency = document.getElementById('res-urgency');
+    const resKeypoints = document.getElementById('res-keypoints');
+    const resReply = document.getElementById('res-reply');
+    
+    const resStatus = document.getElementById('res-status');
+    const resRetries = document.getElementById('res-retries');
+    const resErrorsRow = document.getElementById('res-errors-row');
+    const resErrorsList = document.getElementById('res-errors-list');
+    const copyReplyBtn = document.getElementById('copy-reply-btn');
+
+    // Copy Reply to Clipboard
+    copyReplyBtn.addEventListener('click', () => {
+      const textToCopy = resReply.innerText;
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        copyReplyBtn.innerText = "Copied!";
+        setTimeout(() => {
+          copyReplyBtn.innerText = "Copy Reply";
+        }, 2000);
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const feedbackText = document.getElementById('feedback-input').value.trim();
+      const disableGroq = document.getElementById('bypass-groq').checked;
+      const disableOpenai = document.getElementById('bypass-openai').checked;
+      
+      // Reset views
+      resultsSection.style.display = 'none';
+      errorDisplay.style.display = 'none';
+      resErrorsRow.style.display = 'none';
+      
+      // Show spinner
+      submitBtn.disabled = true;
+      btnSpinner.style.display = 'inline-block';
+      btnText.innerText = 'Analyzing Graph...';
+      
+      try {
+        const response = await fetch('http://localhost:8000/analyze', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            text: feedbackText,
+            disable_groq: disableGroq,
+            disable_openai: disableOpenai
+          })
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Server returned code ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          // Populate details
+          resSentiment.innerText = data.sentiment;
+          resCategory.innerText = data.category;
+          resUrgency.innerText = data.urgency;
+          resReply.innerText = data.suggested_reply;
+          
+          // Clear and rebuild key points list
+          resKeypoints.innerHTML = '';
+          data.key_points.forEach(point => {
+            const li = document.createElement('li');
+            li.innerText = point;
+            resKeypoints.appendChild(li);
+          });
+          
+          // Set Urgency Badge coloring
+          resUrgency.className = "badge";
+          if (data.urgency === 'HIGH') {
+            resUrgency.classList.add('badge-high');
+          } else if (data.urgency === 'LOW') {
+            resUrgency.classList.add('badge-low');
+          } else {
+            resUrgency.classList.add('badge-urgency');
+          }
+          
+          // Debug items
+          resStatus.innerText = "SUCCESS";
+          resStatus.style.color = "var(--success)";
+          resRetries.innerText = data.retry_count;
+          
+          if (data.validation_errors && data.validation_errors.length > 0) {
+            resErrorsRow.style.display = 'flex';
+            resErrorsList.innerText = data.validation_errors.join('\n');
+          }
+        } else {
+          // Execution completed but returned failure
+          resStatus.innerText = "FAILED";
+          resStatus.style.color = "var(--danger)";
+          resRetries.innerText = data.retry_count;
+          
+          resErrorsRow.style.display = 'flex';
+          resErrorsList.innerText = data.validation_errors.join('\n');
+          
+          throw new Error("LangGraph was unable to produce validated data structure.");
+        }
+        
+        // Show result section
+        resultsSection.style.display = 'flex';
+        
+      } catch (err) {
+        errorDisplay.innerText = err.message || "An unexpected network error occurred.";
+        errorDisplay.style.display = 'block';
+        resultsSection.style.display = 'flex'; // Display diagnostics panel even if failed
+      } finally {
+        submitBtn.disabled = false;
+        btnSpinner.style.display = 'none';
+        btnText.innerText = 'Analyze Feedback';
+      }
+    });
+  </script>
+</body>
+</html>
